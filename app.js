@@ -218,7 +218,10 @@
     const sel = (id, k, tit) => `<select id="${id}"><option value="">${tit}</option>${uniq(k).map((v) => `<option>${esc(v)}</option>`).join("")}</select>`;
     $c().innerHTML = `<div class="barra-herr"><input id="q" type="search" placeholder="Código, denominación, marca, modelo o serie…">${sel("fs", "servicio", "Todos los servicios")}${sel("fe", "estado", "Todos los estados")}${sel("ft", "tipo_equipamiento", "Todos los tipos")}${admin() ? '<button class="btn" id="nuevo">+ Nuevo equipo</button>' : ""}</div><p class="cuenta" id="cta"></p><div class="tabla-wrap"><table><thead><tr><th>Código</th><th>Denominación</th><th>Marca / Modelo</th><th>Serie</th><th>Servicio</th><th>Estado</th></tr></thead><tbody id="tb"></tbody></table></div>`;
     const pintar = () => {
-      const q = norm(document.getElementById("q").value), s = fs.value, e = fe.value, t = ft.value;
+      const q = norm(document.getElementById("q").value);
+const s = document.getElementById("fs").value;
+const e = document.getElementById("fe").value;
+const t = document.getElementById("ft").value;
       const r = eq.filter((x) => (!s || x.servicio === s) && (!e || x.estado === e) && (!t || x.tipo_equipamiento === t) && (!q || norm([x.codigo_patrimonial, x.denominacion_especifica, x.marca, x.modelo, x.serie].join(" ")).includes(q)));
       document.getElementById("cta").textContent = `${r.length} de ${eq.length} equipos`;
       document.getElementById("tb").innerHTML = r.map((x) => `<tr class="clic" data-id="${esc(x.id)}"><td class="mono">${esc(x.codigo_patrimonial)}</td><td><b>${esc(x.denominacion_especifica)}</b></td><td>${esc([x.marca, x.modelo].filter(Boolean).join(" · "))}</td><td>${esc(x.serie)}</td><td>${esc(x.servicio)}</td><td><span class="chip ${claseEstado(x.estado)}">${esc(x.estado || "SIN DATO")}</span></td></tr>`).join("") || `<tr><td colspan="6" class="vacio">Sin resultados</td></tr>`;
@@ -278,7 +281,9 @@
     const recargar = () => pantallaMantenimientos();
     const pintar = () => {
       const q = norm(document.getElementById("q").value);
-      const r = mt.filter((m) => (!ft.value || m.tipo_mantenimiento === ft.value) && (!fe.value || m.estado_otm === fe.value) && (!q || norm(m.codigo_patrimonial + " " + m.numero_otm).includes(q)));
+     const tipo = document.getElementById("ft").value;
+const estado = document.getElementById("fe").value;
+const r = mt.filter((m) => (!tipo || m.tipo_mantenimiento === tipo) && (!estado || m.estado_otm === estado) && (!q || norm(m.codigo_patrimonial + " " + m.numero_otm).includes(q)));
       document.getElementById("cta").textContent = `${r.length} de ${mt.length} registros · Costo: ${money(r.reduce((a, m) => a + (Number(m.costo_total) || 0), 0))}`;
       document.getElementById("tab").innerHTML = tablaMant(r, nombres); enlazarMant(r, recargar);
     };
